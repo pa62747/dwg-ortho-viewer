@@ -7,9 +7,20 @@
       "crs": "EPSG:6991",
       "bin": "df27adb3d3a.bin",
       "hash": "175f80d325ddc24ad55856b764ddde0f4bb04aa83872e7f4f2c15aab2ba5804a",
-      "core": "core-6",
+      "core": "core-7",
       "entities": 2383,
       "texts": 2564
+    },
+    {
+      "id": "d8da94eecd4",
+      "src": "אזמד מים.dwg",
+      "title": "אז\"מ מים",
+      "crs": "EPSG:6991",
+      "bin": "d8da94eecd4.bin",
+      "hash": "3ad738ac0565f1c59ba86456bd153d33bb711dc9672c225524ddcd05e38d4e7f",
+      "core": "core-7",
+      "entities": 817,
+      "texts": 702
     },
     {
       "id": "db818740a23",
@@ -18,7 +29,7 @@
       "crs": "EPSG:6991",
       "bin": "db818740a23.bin",
       "hash": "c788e5fc4d334483dfad16391f1f7c0e20510a3f10d4c2adf9d82e18183a38d4",
-      "core": "core-6",
+      "core": "core-7",
       "entities": 6686,
       "texts": 3758
     }

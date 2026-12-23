@@ -45,4 +45,4 @@ const keep = new Set(drawings.map((d) => d.bin).concat('manifest.json'));
 for (const f of readdirSync(out)) if (!keep.has(f)) { rmSync(new URL(f, out)); console.log('removed', f); }
 writeFileSync(manPath, JSON.stringify({ drawings }, null, 2) + '\n', 'utf8');
 console.log(`manifest: ${drawings.length} drawings`);
-function CORE() { return 'core-6'; }   // bump when dwgcore/project output changes
+function CORE() { return 'core-7'; }   // bump when dwgcore/project output changes

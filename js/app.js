@@ -1,6 +1,9 @@
 // app.js — map, drawing list, canvas renderer for the DWG primitives, layers panel, identify.
 import { unpack } from './project.js';
-const ORTHO_URL = 'https://tiles.arcgis.com/tiles/ra0AGvQ6dcygo9qM/arcgis/rest/services/Sofrim_151226/MapServer';
+// Orthophoto tile services (ArcGIS Online, Web Mercator tiling). Each one gets an on/off switch in the side panel.
+const ORTHOS = [
+  { title: 'אורתופוטו Sofrim_151226', url: 'https://tiles.arcgis.com/tiles/ra0AGvQ6dcygo9qM/arcgis/rest/services/Sofrim_151226/MapServer' },
+];
 const STRIDE = 7;                       // must match META_STRIDE in dwgcore.js
 const R = 6378137, HALF = Math.PI * R;
 const drawings = [];                    // { id, bin, title, crs, on, data, ui }
@@ -10,14 +13,31 @@ proj4.defs('EPSG:6991', '+proj=tmerc +lat_0=31.7343936111111 +lon_0=35.204516944
 // ---------- map ----------
 const map = L.map('map', { zoomControl: true, maxZoom: 24, minZoom: 8, preferCanvas: true }).setView([32.1037, 34.8411], 17);
 window.__map = map; window.__dwg = () => drawings;
-const ortho = L.tileLayer(`${ORTHO_URL}/tile/{z}/{y}/{x}`, { maxNativeZoom: 23, maxZoom: 24, attribution: 'אורתופוטו: Sofrim_151226 (ArcGIS Online)' }).addTo(map);
-const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 24, attribution: '© OpenStreetMap' });
-L.control.layers({ 'אורתופוטו': ortho, 'OpenStreetMap': osm }, null, { position: 'topleft' }).addTo(map);
+const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 24, zIndex: 0, attribution: '© OpenStreetMap' });
 L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
-fetch(`${ORTHO_URL}?f=json`).then((r) => r.json()).then((j) => {
-  const e = j.fullExtent || j.initialExtent;
-  if (e && !drawings.some((d) => d.data)) map.fitBounds([[y2lat(e.ymin), x2lon(e.xmin)], [y2lat(e.ymax), x2lon(e.xmax)]]);
-}).catch(() => {});
+const bgLayers = [];                    // { title, layer } — orthos first, OSM last
+const orthoBounds = [];
+ORTHOS.forEach((o, i) => {
+  const layer = L.tileLayer(`${o.url}/tile/{z}/{y}/{x}`, { maxNativeZoom: 23, maxZoom: 24, zIndex: 10 + i, attribution: `${o.title} (ArcGIS Online)` }).addTo(map);
+  bgLayers.push({ title: o.title, layer });
+  fetch(`${o.url}?f=json`).then((r) => r.json()).then((j) => {
+    const lods = j.tileInfo?.lods; if (lods?.length) layer.options.maxNativeZoom = Math.max(...lods.map((l) => l.level));
+    const e = j.fullExtent || j.initialExtent; const wkid = e?.spatialReference?.latestWkid ?? e?.spatialReference?.wkid;
+    if (!e || (wkid !== 3857 && wkid !== 102100)) return;
+    const bb = L.latLngBounds([[y2lat(e.ymin), x2lon(e.xmin)], [y2lat(e.ymax), x2lon(e.xmax)]]);
+    layer.options.bounds = bb; layer.redraw();      // no tile requests outside the service's area
+    orthoBounds.push(bb);
+    if (!drawings.some((d) => d.data)) map.fitBounds(orthoBounds.reduce((u, x) => u.extend(x), L.latLngBounds(orthoBounds[0].getSouthWest(), orthoBounds[0].getNorthEast())));
+  }).catch(() => {});
+});
+bgLayers.push({ title: 'OpenStreetMap', layer: osm });
+for (const { title, layer } of bgLayers) {
+  const li = document.createElement('li');
+  const lab = document.createElement('label'); lab.className = 'row';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = map.hasLayer(layer);
+  cb.onchange = () => { if (cb.checked) layer.addTo(map); else map.removeLayer(layer); };
+  lab.append(cb, ' ', title); li.append(lab); document.getElementById('bgList').append(li);
+}
 const x2lon = (x) => x / R * 180 / Math.PI;
 const y2lat = (y) => (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * 180 / Math.PI;
 const lon2x = (lon) => lon * Math.PI / 180 * R;
@@ -26,7 +46,7 @@ const lat2y = (lat) => R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))
 const $ = (id) => document.getElementById(id);
 const toItm = proj4('EPSG:4326', 'EPSG:6991');
 map.on('mousemove', (e) => { const p = toItm.forward([e.latlng.lng, e.latlng.lat]); $('coords').textContent = `ITM: ${p[0].toFixed(2)} , ${p[1].toFixed(2)}`; });
-$('orthoOpacity').oninput = (e) => { ortho.setOpacity(+e.target.value); osm.setOpacity(+e.target.value); };
+$('orthoOpacity').oninput = (e) => { for (const b of bgLayers) b.layer.setOpacity(+e.target.value); };
 
 const view = { lw: 1.5, dim: 0, showText: true, allText: false };
 $('lw').onchange = (e) => { view.lw = +e.target.value; redraw(); };

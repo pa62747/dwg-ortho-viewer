@@ -39,7 +39,18 @@ export function decodeHebrew(t) {
   return s.replace(/[A-Z0-9"'%=.\-+/:∅°±]*[A-Z0-9][A-Z0-9"'%=.\-+/:∅°±]*/g, (m) => [...m].reverse().join(''));
 }
 
-const specials = (s) => s.replace(/%%[cC]/g, '∅').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%[uUoOkK]/g, '').replace(/%%%/g, '%');
+// Older Hebrew SHX fonts (dimheb, hebtxt...) use DOS code page 862: bytes 0x80-0x9A are א..ת, stored in
+// visual order. The reader hands them back as Windows-1252 characters (or raw C1 codes / %%nnn).
+const CP1252 = { '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87, 'ˆ': 0x88, '‰': 0x89, 'Š': 0x8a, '‹': 0x8b, 'Œ': 0x8c, 'Ž': 0x8e,
+  '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '˜': 0x98, '™': 0x99, 'š': 0x9a };
+const dosByte = (c) => { const b = CP1252[c] ?? c.charCodeAt(0); return b >= 0x80 && b <= 0x9a ? b : -1; };
+export const hasDosHebrew = (t) => !/[\u05d0-\u05ea]/.test(t) && [...t].some((c) => dosByte(c) >= 0);
+export function decodeDosHebrew(t) {
+  const s = [...t].map((c) => { const b = dosByte(c); return b >= 0 ? String.fromCharCode(0x5d0 + b - 0x80) : c; }).reverse().join('');
+  return s.replace(/[A-Za-z0-9"'%=\-+/:∅°±]*[A-Za-z0-9][A-Za-z0-9"'%=.\-+/:∅°±]*/g, (m) => [...m].reverse().join(''));
+}
+
+const specials = (s) => s.replace(/%%(\d{3})/g, (_, n) => String.fromCharCode(+n)).replace(/%%[cC]/g, '∅').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%[uUoOkK]/g, '').replace(/%%%/g, '%');
 
 function stripMText(s) {
   return s
@@ -175,8 +186,9 @@ export function flattenDwg(db, opts = {}) {
     if (raw == null || raw === '') return;
     const sf = styleFont.get((style || 'STANDARD').toUpperCase()) || { font: '', wf: 1 };
     let s = specials(isM ? stripMText(raw) : raw);
-    const heb = HEB_FONT.test(sf.font) && /[a-z]/.test(s);           // heb = decoded, logical RTL order
-    if (heb) s = s.split('\n').map(decodeHebrew).join('\n');
+    const dos = HEB_FONT.test(sf.font) && hasDosHebrew(s);
+    const heb = dos || (HEB_FONT.test(sf.font) && /[a-z]/.test(s));  // heb = decoded, logical RTL order
+    if (heb) s = s.split('\n').map(dos ? decodeDosHebrew : decodeHebrew).join('\n');
     // fonts whose glyphs advance right-to-left (measured in AutoCAD with TEXTBOX): a left-justified
     // text in them extends to the LEFT of its insertion point
     if (heb && ha === 0 && !fitW && RTL_FONT.test(sf.font)) ha = 2;
