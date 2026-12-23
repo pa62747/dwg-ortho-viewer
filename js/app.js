@@ -5,7 +5,7 @@ const STRIDE = 7;                       // must match META_STRIDE in dwgcore.js
 const R = 6378137, HALF = Math.PI * R;
 const drawings = [];                    // { id, bin, title, crs, on, data, ui }
 
-proj4.defs('EPSG:6991', '+proj=tmerc +lat_0=31.7343936111111 +lon_0=35.2045169444444 +k=1.0000067 +x_0=219529.584 +y_0=626907.39 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
+proj4.defs('EPSG:6991', '+proj=tmerc +lat_0=31.7343936111111 +lon_0=35.2045169444444 +k=1.0000067 +x_0=219529.584 +y_0=626907.39 +ellps=GRS80 +towgs84=-24.0024,-17.1032,-17.8444,-0.33077,-1.85269,1.66969,5.4248 +units=m +no_defs');
 
 // ---------- map ----------
 const map = L.map('map', { zoomControl: true, maxZoom: 24, minZoom: 8, preferCanvas: true }).setView([32.1037, 34.8411], 17);
