@@ -3,6 +3,7 @@ import { unpack } from './project.js';
 // Orthophoto tile services (ArcGIS Online, Web Mercator tiling). Each one gets an on/off switch in the side panel.
 const ORTHOS = [
   { title: 'אורתופוטו Sofrim_151226', url: 'https://tiles.arcgis.com/tiles/ra0AGvQ6dcygo9qM/arcgis/rest/services/Sofrim_151226/MapServer' },
+  { title: 'אורתופוטו Park_151226', url: 'https://tiles.arcgis.com/tiles/ra0AGvQ6dcygo9qM/arcgis/rest/services/Park_151226/MapServer' },
 ];
 const STRIDE = 7;                       // must match META_STRIDE in dwgcore.js
 const R = 6378137, HALF = Math.PI * R;
