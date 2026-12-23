@@ -1,0 +1,7 @@
+node_modules/
+_site/
+# the original DWG files are never published
+drawings/
+*.dwg
+*.DWG
+

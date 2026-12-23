@@ -1,0 +1,26 @@
+{
+  "drawings": [
+    {
+      "id": "df27adb3d3a",
+      "src": "אזמד ביוב.dwg",
+      "title": "אז\"מ ביוב",
+      "crs": "EPSG:6991",
+      "bin": "df27adb3d3a.bin",
+      "hash": "175f80d325ddc24ad55856b764ddde0f4bb04aa83872e7f4f2c15aab2ba5804a",
+      "core": "core-5",
+      "entities": 2383,
+      "texts": 2564
+    },
+    {
+      "id": "db818740a23",
+      "src": "אזמד ניקוז.dwg",
+      "title": "אז\"מ ניקוז",
+      "crs": "EPSG:6991",
+      "bin": "db818740a23.bin",
+      "hash": "c788e5fc4d334483dfad16391f1f7c0e20510a3f10d4c2adf9d82e18183a38d4",
+      "core": "core-5",
+      "entities": 6686,
+      "texts": 3758
+    }
+  ]
+}
